@@ -178,9 +178,19 @@ $(IOSX_FULL_STATIC): $(IOSX_LIB_STATIC) $(AVS_STATIC) $(MENG_STATIC) \
 		     $(AVS_LIB_FILES) $(MENG_LIB_FILES)
 	libtool -static -v -o $@ $^
 
-$(IOSX_FULL_STATIC_STRIPPED): $(IOSX_FULL_STATIC)
-	strip -S -o $@ $^
-	ranlib $@
+$(IOSX_FULL_STATIC_STRIPPED): $(IOSX_FULL_STATIC) \
+			     scripts/prefix_boringssl_symbols.py \
+			     scripts/boringssl_prefix_extra_symbols.txt
+	strip -S -o $@ $<
+ifeq ($(HAVE_WEBRTC),1)
+	python3 scripts/prefix_boringssl_symbols.py \
+		--input $@ \
+		--output $@ \
+		--symbols-header $(CONTRIB_WEBRTC_ROOT)/$(WEBRTC_VER)/include/third_party/grpc/src/src/boringssl/boringssl_prefix_symbols.h \
+		--extra-symbols scripts/boringssl_prefix_extra_symbols.txt
+else
+	/usr/bin/ranlib $@
+endif
 
 $(IOSX_FULL_SHARED): $(IOSX_LIB_OBJS) $(AVS_STATIC) $(MENG_STATIC)
 	@echo "  LD      $@"
@@ -214,4 +224,3 @@ iosx_shared: $(IOSX_SHARED)
 iosx_clean:
 	@rm -f $(IOSX_MASTER)
 	@rm -rf $(IOSX_OBJ_PATH)
-

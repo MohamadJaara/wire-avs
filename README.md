@@ -33,11 +33,17 @@ $ brew install \
   jq \
   libsodium \
   libtool \
+  llvm \
   rust \
   pkg-config \
   protobuf-c \
   readline
 ```
+
+The Apple static distribution uses `llvm-objcopy` to namespace WebRTC's
+BoringSSL symbols before it is packaged for Kotlin Multiplatform. If LLVM is
+installed outside Homebrew's default prefix, set `LLVM_OBJCOPY` to the full
+path of `llvm-objcopy`.
 
 For **Android**, you need both the
 [Android SDK](https://developer.android.com/sdk/index.html) as well as the
